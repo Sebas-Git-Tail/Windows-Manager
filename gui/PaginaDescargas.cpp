@@ -101,6 +101,11 @@ PaginaDescargas::PaginaDescargas(Tipo tipo, QWidget *parent)
         ajustes().setValue(QStringLiteral("descargas/servidor-") + sufijo(this->tipo), activo);
         actualizarOpciones();
     });
+    // «Elegir formato, calidad…» se recuerda: quien siempre quiere MP4 (para Discord) la tilda una sola vez
+    ui->checkPistas->setChecked(guardado.value(QStringLiteral("descargas/elegir"), false).toBool());
+    connect(ui->checkPistas, &QCheckBox::toggled, this, [](bool marcado) {
+        ajustes().setValue(QStringLiteral("descargas/elegir"), marcado);
+    });
     connect(ui->checkCookies, &QCheckBox::toggled, this, &PaginaDescargas::actualizarOpciones);
     connect(ui->botonElegirCookies, &QPushButton::clicked, this, &PaginaDescargas::elegirCookies);
     connect(ui->botonQuitarCookies, &QPushButton::clicked, this, [this] {
@@ -528,19 +533,17 @@ void PaginaDescargas::terminoConsulta(int codigo, QProcess::ExitStatus estado)
         return;
     }
     fallidas = 0;
-    if (oferta.vacia()) {
-        anotar(tr("No hay calidades, subtítulos ni otras pistas de audio para elegir: se descarga como siempre."));
-    } else {
-        tema::mostrarEstado(ui->etiquetaEstado, tr("Elegí la calidad, los códecs y qué subtítulos y pistas de audio incluir."));
-        DialogoPistas dialogo(oferta.audios.values(), oferta.subtitulos.values(), oferta.formatos, oferta.codecsAudio, this);
-        if (dialogo.abrir() != QDialog::Accepted) {
-            cancelado = true;
-            cola.clear();
-            finalizar();
-            return;
-        }
-        eleccion = dialogo.eleccion();
+    // Aunque el sitio no informe calidades ni pistas, el diálogo se abre igual: el formato del
+    // archivo (MKV, MP4 o WebM) siempre se puede elegir
+    tema::mostrarEstado(ui->etiquetaEstado, tr("Elegí el formato, la calidad y qué subtítulos y pistas de audio incluir."));
+    DialogoPistas dialogo(oferta.audios.values(), oferta.subtitulos.values(), oferta.formatos, oferta.codecsAudio, this);
+    if (dialogo.abrir() != QDialog::Accepted) {
+        cancelado = true;
+        cola.clear();
+        finalizar();
+        return;
     }
+    eleccion = dialogo.eleccion();
     ui->barraArchivo->show();
     siguienteUrl();
 }
@@ -700,7 +703,8 @@ void PaginaDescargas::terminoProceso(int codigo, QProcess::ExitStatus estado)
     registrarTerminados(ultimaMiniatura());
     if (!cancelado && (codigo != 0 || estado != QProcess::NormalExit || listas == antes)) {
         ++fallidas;
-        anotar(tr("× Falló: %1").arg(mensajeError.isEmpty() ? tr("yt-dlp terminó con código %1").arg(codigo) : mensajeError));
+        anotar(tr("× Falló: %1").arg(mensajeError.isEmpty() ? tr("yt-dlp terminó con código %1").arg(codigo)
+                                                            : explicarFallo(mensajeError, musica() ? QString() : eleccion.contenedor)));
         if (musica() && !ui->checkCookies->isChecked())
             anotar(tr("   Puede deberse a la falta de cookies (probá con «Usar cookies» o «Bajar con el servidor»)."));
     }

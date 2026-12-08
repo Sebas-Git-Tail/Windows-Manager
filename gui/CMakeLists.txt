@@ -2,7 +2,7 @@
 # Se compila con ..\Compilar-en-Windows.bat (Qt 6 y MinGW). Los .ui se editan con Qt Designer.
 
 cmake_minimum_required(VERSION 3.21)
-project(WindowsManager VERSION 1.7.0 LANGUAGES C CXX)
+project(WindowsManager VERSION 1.8.0 LANGUAGES C CXX)
 # Las pruebas (tests/) corren en Linux: ahí no hay compilador de recursos de Windows
 if(WIN32)
     enable_language(RC)

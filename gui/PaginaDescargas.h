@@ -119,7 +119,7 @@ private:
     bool consultando = false;       // paso previo: «yt-dlp -J» de cada URL
     QStringList urlsPedidas;        // todas las URL de esta descarga (la consulta no las consume)
     OfertaVideo oferta;             // lo que ofrecen (suma de las consultas)
-    Eleccion eleccion;              // lo elegido en el diálogo (vacío: lo de siempre, en MKV)
+    Eleccion eleccion;              // lo elegido en el diálogo, formato incluido (vacío: lo de siempre, en MKV)
     bool cancelado = false;
     QString archivoActual;
     QString mensajeError;

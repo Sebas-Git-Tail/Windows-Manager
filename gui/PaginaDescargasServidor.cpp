@@ -113,18 +113,15 @@ void PaginaDescargas::remotoSiguienteConsulta()
             return;
         }
         fallidas = 0;
-        if (oferta.vacia()) {
-            anotar(tr("No hay calidades, subtítulos ni otras pistas de audio para elegir: se descarga como siempre."));
-        } else {
-            ponerEstado(tr("Elegí la calidad, los códecs y qué subtítulos y pistas de audio incluir."));
-            DialogoPistas dialogo(oferta.audios.values(), oferta.subtitulos.values(), oferta.formatos, oferta.codecsAudio, this);
-            if (dialogo.abrir() != QDialog::Accepted) {
-                cancelado = true;
-                finalizar();
-                return;
-            }
-            eleccion = dialogo.eleccion();
+        // El diálogo se abre siempre: el formato del archivo se puede elegir aunque no haya nada más
+        ponerEstado(tr("Elegí el formato, la calidad y qué subtítulos y pistas de audio incluir."));
+        DialogoPistas dialogo(oferta.audios.values(), oferta.subtitulos.values(), oferta.formatos, oferta.codecsAudio, this);
+        if (dialogo.abrir() != QDialog::Accepted) {
+            cancelado = true;
+            finalizar();
+            return;
         }
+        eleccion = dialogo.eleccion();
         remotoCrearTrabajo();
     }, 90);
 }
@@ -138,6 +135,7 @@ void PaginaDescargas::remotoCrearTrabajo()
         datos.insert(QStringLiteral("calidad"), eleccion.calidad);
         datos.insert(QStringLiteral("vcodec"), eleccion.vcodec);
         datos.insert(QStringLiteral("acodec"), eleccion.acodec);
+        datos.insert(QStringLiteral("contenedor"), eleccion.contenedor);     // un servidor viejo lo ignora (MKV)
         datos.insert(QStringLiteral("audios"), QJsonArray::fromStringList(eleccion.audios));
         datos.insert(QStringLiteral("subtitulos"), QJsonArray::fromStringList(eleccion.subtitulos));
     }

@@ -3,6 +3,14 @@
 Lo que cambió en cada versión. La app lo muestra la primera vez que se abre una versión nueva y siempre desde
 el botón del regalito. Los cambios marcados [Sebastián] solo aparecen en sus equipos.
 
+## 1.8.0 (08/12/2026)
+- En Videos, «Elegir formato, calidad, audio y subtítulos» deja elegir el formato del archivo con tres
+  tarjetas que muestran lo bueno y lo malo de cada uno: MKV (el de siempre, sigue siendo el de entrada), MP4
+  y WebM. En MP4 los videos se ven directo en Discord y WhatsApp, sin que los demás tengan que descargarlos.
+  Sirve bajando acá y bajando con el servidor.
+- Esa casilla ahora se recuerda: si siempre querés elegir, la tildás una sola vez.
+- [Sebastián] Con el servidor manda `contenedor` en api/trabajos (un servidor sin actualizar baja en MKV).
+
 ## 1.7.0 (26/11/2026)
 - Respaldo: lo que se borra o se cambia en el servidor ya no se pierde del todo. Queda guardado 30 días en
   «versiones anteriores», y al terminar te dice cuántos archivos fueron ahí.
